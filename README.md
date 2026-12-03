@@ -128,7 +128,6 @@ fallback `Ubuntu 26.04 LTS`.
 | `ALLOWED_IDS` | kosong | kalau diisi → whitelist user, kosong = publik |
 | `DATA_DIR` | `~/.railway-nat-bot` | sqlite + log + pidfile |
 | `MAX_INSTANCES` | `3` | quota per user (instance `failed` nggak dihitung) |
-| `SSH_PASSWORD` | `Ariel123` | password tetap semua instance (kosongkan = random 24 char) |
 | `CREDIT` | `by @yazinul96` | footer di pesan `/new`, `/list`, `/info` |
 | `DEFAULT_REGION` | `sg` | `sg` / `us` / `eu` |
 | `BOT_SECRET` | `railway-nat-bot` | salt obfuscation token di sqlite |
