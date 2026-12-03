@@ -25,7 +25,7 @@ printf '%s\n' "${C_BLUE}${C_BOLD} | |_ / _ \ | |_) || ||  _| | |     | |_) |  _|
 printf '%s\n' "${C_BLUE}${C_BOLD} |  _/ ___ \|  _ < | || |___| |___  |  __/| |___| |_| | | / ___ \ ${C_RESET}"
 printf '%s\n' "${C_WHITE}${C_BOLD} |_|/_/   \_\_| \_\___|_____|_____| |_|   |_____|____/___/_/   \_\\${C_RESET}"
 printf '\n'
-printf '%s\n' "${C_WHITE}${C_BOLD}      Railway Cloud VPS by @yazinul96${C_RESET}"
+printf '%s\n' "${C_WHITE}${C_BOLD}               Railway Cloud VPS by @yazinul96${C_RESET}"
 printf '\n'
 
 line="${C_GREY}  ──────────────────────────────────────────────────────────────────────────${C_RESET}"
