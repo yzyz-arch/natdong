@@ -12,6 +12,24 @@ LOG_FILE="$RUN_DIR/bot.log"
 mkdir -p "$RUN_DIR"
 chmod 700 "$RUN_DIR"
 
+# banner login: selalu sinkron dengan welcome.sh terbaru (git checkout
+# menulis ulang file, jadi hardlink payload bisa putus) dan pastikan guard
+# terpasang, supaya banner aktif lagi tiap bot dinyalakan.
+if [ -f "$APP_DIR/welcome.sh" ] && [ -w /usr/local/share ]; then
+  mkdir -p /usr/local/share/natdong
+  ln -f "$APP_DIR/welcome.sh" /usr/local/share/natdong/welcome.sh
+fi
+if [ -f "$APP_DIR/welcome.sh" ] && [ -w /etc/profile.d ]; then
+  if [ ! -f /etc/profile.d/00-welcome.sh ]; then
+    (cd "$APP_DIR" && python3 -c 'import provision; print(provision.welcome_guard(), end="")' \
+      > /etc/profile.d/00-welcome.sh)
+    chmod 644 /etc/profile.d/00-welcome.sh 2>/dev/null || true
+  fi
+  if ! grep -q -e /etc/profile.d/00-welcome.sh -e natdong/welcome.sh /root/.bashrc 2>/dev/null; then
+    printf '%s\n' '. /etc/profile.d/00-welcome.sh' >> /root/.bashrc
+  fi
+fi
+
 if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
   echo "sudah jalan, pid $(cat "$PID_FILE")"
   exit 0
