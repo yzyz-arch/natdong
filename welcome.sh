@@ -1,12 +1,13 @@
 #!/bin/bash
 # SSH Login Banner
-[ -t 1 ] || return 0 2>/dev/null || exit 0
+# tampil di terminal, atau kalau dipaksa lewat WELCOME_FORCE=1
+[ -t 1 ] || [ -n "$WELCOME_FORCE" ] || return 0 2>/dev/null || exit 0
 
 C_RESET=$'\e[0m'; C_BOLD=$'\e[1m'; C_DIM=$'\e[2m'
 C_CYAN=$'\e[38;5;51m'; C_BLUE=$'\e[38;5;33m'; C_GREEN=$'\e[38;5;46m'
 C_YELLOW=$'\e[38;5;220m'; C_GREY=$'\e[38;5;245m'; C_WHITE=$'\e[38;5;231m'
 
-_os="$( . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Ubuntu 24.04}" )"
+_os="$( . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Ubuntu 26.04 LTS}" )"
 _kernel="$(uname -r 2>/dev/null)"
 _host="$(hostname 2>/dev/null)"
 _user="$(whoami 2>/dev/null)"
@@ -24,7 +25,7 @@ printf '%s\n' "${C_BLUE}${C_BOLD} | |_ / _ \ | |_) || ||  _| | |     | |_) |  _|
 printf '%s\n' "${C_BLUE}${C_BOLD} |  _/ ___ \|  _ < | || |___| |___  |  __/| |___| |_| | | / ___ \ ${C_RESET}"
 printf '%s\n' "${C_WHITE}${C_BOLD} |_|/_/   \_\_| \_\___|_____|_____| |_|   |_____|____/___/_/   \_\\${C_RESET}"
 printf '\n'
-printf '%s\n' "${C_WHITE}${C_BOLD}             Ubuntu 24.04 LTS · Railway Cloud VPS${C_RESET}"
+printf '%s\n' "${C_WHITE}${C_BOLD}             ${_os} · Railway Cloud VPS${C_RESET}"
 printf '\n'
 
 line="${C_GREY}  ──────────────────────────────────────────────────────────────────────────${C_RESET}"

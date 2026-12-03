@@ -5,6 +5,10 @@ sshd di-bootstrap lewat startCommand (apt-get install openssh-server saat contai
 """
 from __future__ import annotations
 
+import base64
+import gzip
+import os
+import pathlib
 import secrets
 import string
 import time
@@ -17,6 +21,47 @@ from config import SSH_PASSWORD as FIXED_PASSWORD
 DEPLOY_TIMEOUT = 300
 FAILED_STATES = {"FAILED", "CRASHED", "REMOVED", "SKIPPED"}
 
+# banner login dipasang di container VPS; sumber tunggal: welcome.sh
+WELCOME_SH = pathlib.Path(__file__).with_name("welcome.sh")
+WELCOME_PAYLOAD = "/usr/local/share/natdong/welcome.sh"
+WELCOME_GUARD = "/etc/profile.d/00-welcome.sh"
+
+WELCOME_SCRIPT = WELCOME_SH.read_text(encoding="utf-8")
+
+
+def welcome_guard(script: str = WELCOME_PAYLOAD) -> str:
+    """Satu banner per shell, tapi shell/pane baru tetap dapat."""
+    return (
+        '[ -n "$WELCOME_SHOWN" ] && return 0\n'
+        f"for _w in {script} /root/natdong/welcome.sh; do\n"
+        '    if [ -r "$_w" ]; then WELCOME_SHOWN=1; . "$_w"; break; fi\n'
+        "done\n"
+        "unset _w\n"
+    )
+
+
+def _gz_b64(text: str) -> str:
+    return base64.b64encode(gzip.compress(text.encode(), 9)).decode()
+
+
+def welcome_install_command(script: str = WELCOME_PAYLOAD, guard: str = WELCOME_GUARD,
+                            bashrc: str = "/root/.bashrc") -> str:
+    """Satu baris shell (aman di dalam `bash -c '...'`) buat pasang banner.
+
+    base64+gzip dipakai supaya nggak ada kutip/tanda dolar yang merusak
+    quoting startCommand Railway.
+    """
+    return (
+        f"mkdir -p {os.path.dirname(script)} {os.path.dirname(guard)}; "
+        f"printf %s {_gz_b64(WELCOME_SCRIPT)} | base64 -d | gunzip > {script}; chmod 644 {script}; "
+        f"printf %s {_gz_b64(welcome_guard(script))} | base64 -d | gunzip > {guard}; "
+        f"chmod 644 {guard}; "
+        f"mkdir -p $(dirname {bashrc}); touch {bashrc}; "
+        f"grep -q -e {guard} -e natdong/welcome.sh {bashrc} || "
+        f'printf "%s\\n" ". {guard}" >> {bashrc}; '
+    )
+
+
 UBUNTU_BOOT = (
     "bash -c 'export DEBIAN_FRONTEND=noninteractive; "
     "apt-get update -qq && apt-get install -y -qq --no-install-recommends "
@@ -24,6 +69,7 @@ UBUNTU_BOOT = (
     "mkdir -p /run/sshd; echo \"root:$ROOT_PASSWORD\" | chpasswd; "
     "sed -i -e \"s/^#*PermitRootLogin.*/PermitRootLogin yes/\" "
     "-e \"s/^#*PasswordAuthentication.*/PasswordAuthentication yes/\" /etc/ssh/sshd_config; "
+    + welcome_install_command() +
     "exec /usr/sbin/sshd -D -e'"
 )
 

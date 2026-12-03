@@ -72,6 +72,37 @@ Cuma satu: **Ubuntu 26.04 LTS, login `root`, sshd port 22**.
 `apt-get … && …` langsung, Railway exec sebagai satu nama binary dan container
 langsung `CRASHED`.
 
+## Banner login (`welcome.sh`)
+
+Satu file jadi sumber untuk semua tempat:
+
+| Tempat | Cara aktif |
+|---|---|
+| shell di mesin bot | `/etc/profile.d/00-welcome.sh` + blok guard di `~/.bashrc` |
+| container VPS baru | `startCommand` menulis `/usr/local/share/natdong/welcome.sh` + `/etc/profile.d/00-welcome.sh`, lalu menambah satu baris di `/root/.bashrc` |
+
+Bot Telegram **tidak** menampilkan banner — banner cuma muncul di terminal (SSH).
+
+Isi `startCommand` di-encode `gzip+base64` (~2.5 KB, tanpa kutip tunggal) supaya
+quoting Railway nggak rusak. Logika pemasangan ada di `provision.py`
+(`welcome_install_command`, `welcome_guard`).
+Pasang/refresh banner di mesin ini:
+
+```bash
+# payload dibaca non-root lewat /usr/local/share/natdong (dir /root itu 700)
+mkdir -p /usr/local/share/natdong
+ln -f welcome.sh /usr/local/share/natdong/welcome.sh
+
+# guard: satu banner per shell, shell/pane baru tetap dapat
+python3 -c 'import provision; print(provision.welcome_guard())' > /etc/profile.d/00-welcome.sh
+chmod 644 /etc/profile.d/00-welcome.sh
+```
+
+Guard pakai variabel `WELCOME_SHOWN` yang **tidak** di-export, jadi shell/pane
+baru tetap dapat banner. `WELCOME_FORCE=1` memaksa banner muncul walau bukan
+tty. `welcome.sh` mengikuti `${PRETTY_NAME}` dari `/etc/os-release`, dengan
+fallback `Ubuntu 26.04 LTS`.
+
 ## File
 
 | File | Fungsi |
@@ -80,7 +111,8 @@ langsung `CRASHED`.
 | `tg.py` | Telegram Bot API client (long polling, prefer IPv4) |
 | `railway_api.py` | GraphQL client: project/service/variable/deployment/startCommand/region |
 | `railway_cli.py` | wrapper CLI: tcp-proxy, logs, scale; parser endpoint + redaction token |
-| `provision.py` | pipeline create/destroy satu instance |
+| `provision.py` | pipeline create/destroy satu instance + plumbing banner login |
+| `welcome.sh` | banner login (ASCII art + info host), sumber tunggal |
 | `store.py` | sqlite: token user (obfuscated), instance, migrasi kolom |
 | `config.py` | env config |
 | `selftest.py` | test tanpa Telegram & tanpa token |
