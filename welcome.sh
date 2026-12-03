@@ -19,11 +19,11 @@ _disk="$(df -h / 2>/dev/null | awk 'NR==2 {print $3 " / " $2 " (" $5 ")"}')"
 _api_port="${PORT:-8080}"
 
 printf '\n'
-printf '%s\n' "${C_CYAN}${C_BOLD}  _____ _    ____  ___ _____ _       ____  _____ ____ ___    _    ${C_RESET}"
-printf '%s\n' "${C_CYAN}${C_BOLD} |  ___/ \  |  _ \|_ _| ____| |     |  _ \| ____|  _ \_ _|  / \   ${C_RESET}"
-printf '%s\n' "${C_BLUE}${C_BOLD} | |_ / _ \ | |_) || ||  _| | |     | |_) |  _| | | | | |  / _ \  ${C_RESET}"
-printf '%s\n' "${C_BLUE}${C_BOLD} |  _/ ___ \|  _ < | || |___| |___  |  __/| |___| |_| | | / ___ \ ${C_RESET}"
-printf '%s\n' "${C_WHITE}${C_BOLD} |_|/_/   \_\_| \_\___|_____|_____| |_|   |_____|____/___/_/   \_\\${C_RESET}"
+printf '%s\n' "${C_CYAN}${C_BOLD}       _____ _    ____  ___ _____ _       ____  _____ ____ ___    _    ${C_RESET}"
+printf '%s\n' "${C_CYAN}${C_BOLD}      |  ___/ \  |  _ \|_ _| ____| |     |  _ \| ____|  _ \_ _|  / \   ${C_RESET}"
+printf '%s\n' "${C_BLUE}${C_BOLD}      | |_ / _ \ | |_) || ||  _| | |     | |_) |  _| | | | | |  / _ \  ${C_RESET}"
+printf '%s\n' "${C_BLUE}${C_BOLD}      |  _/ ___ \|  _ < | || |___| |___  |  __/| |___| |_| | | / ___ \ ${C_RESET}"
+printf '%s\n' "${C_WHITE}${C_BOLD}      |_|/_/   \_\_| \_\___|_____|_____| |_|   |_____|____/___/_/   \_\\${C_RESET}"
 printf '\n'
 printf '%s\n' "${C_WHITE}${C_BOLD}      ${_os} · Railway Cloud VPS by @yazinul96${C_RESET}"
 printf '\n'
