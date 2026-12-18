@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS instances (
     status       TEXT NOT NULL DEFAULT 'creating'
 );
 CREATE INDEX IF NOT EXISTS idx_inst_user ON instances(user_id);
+CREATE TABLE IF NOT EXISTS seen_users (
+    user_id  INTEGER PRIMARY KEY,
+    added_at INTEGER NOT NULL
+);
 """
 
 
@@ -107,6 +111,28 @@ def get_token(user_id: int) -> str | None:
 def del_token(user_id: int) -> None:
     with _conn() as c:
         c.execute("DELETE FROM users WHERE user_id=?", (user_id,))
+
+
+def touch_user(user_id: int) -> None:
+    """Catat user yang pernah interaksi sama bot (buat broadcast)."""
+    with _conn() as c:
+        c.execute(
+            "INSERT INTO seen_users (user_id, added_at) VALUES (?,?) "
+            "ON CONFLICT(user_id) DO NOTHING",
+            (user_id, int(time.time())),
+        )
+
+
+def all_user_ids() -> list[int]:
+    """Semua user: yang pernah interaksi + yang pernah set token."""
+    with _conn() as c:
+        seen = {r[0] for r in c.execute("SELECT user_id FROM seen_users")}
+        toked = {r[0] for r in c.execute("SELECT user_id FROM users")}
+    return sorted(seen | toked)
+
+
+def count_users() -> int:
+    return len(all_user_ids())
 
 
 def new_id() -> str:

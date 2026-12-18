@@ -107,7 +107,7 @@ fallback `Ubuntu 26.04 LTS`.
 
 | File | Fungsi |
 |---|---|
-| `bot.py` | dispatcher + handler `/start /settoken /deltoken /new /list /info /logs /del` |
+| `bot.py` | dispatcher + handler `/start /settoken /deltoken /new /list /info /logs /del /broadcast` |
 | `tg.py` | Telegram Bot API client (long polling, prefer IPv4) |
 | `railway_api.py` | GraphQL client: project/service/variable/deployment/startCommand/region |
 | `railway_cli.py` | wrapper CLI: tcp-proxy, logs, scale; parser endpoint + redaction token |
@@ -128,7 +128,8 @@ fallback `Ubuntu 26.04 LTS`.
 | `ALLOWED_IDS` | kosong | kalau diisi → whitelist user, kosong = publik |
 | `DATA_DIR` | `~/.railway-nat-bot` | sqlite + log + pidfile |
 | `MAX_INSTANCES` | `3` | quota per user (instance `failed` nggak dihitung) |
-| `CREDIT` | `by @yazinul96` | footer di pesan `/new`, `/list`, `/info` |
+| `CREDIT` | `by @yazinul96` | footer di pesan `/new`, `/list`, `/info`, `/broadcast` |
+| `ADMIN_IDS` | — | daftar user id admin; admin bisa `/broadcast` ke semua user |
 | `DEFAULT_REGION` | `sg` | `sg` / `us` / `eu` |
 | `BOT_SECRET` | `railway-nat-bot` | salt obfuscation token di sqlite |
 | `CMD_TIMEOUT` | `180` | timeout per command CLI |

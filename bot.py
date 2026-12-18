@@ -27,6 +27,10 @@ Bikin VPS NAT di Railway lewat chat. Container Debian + sshd, diakses via TCP pr
 <code>/logs &lt;id&gt;</code> — 60 baris log terakhir
 <code>/del &lt;id&gt;</code> — hapus project Railway-nya
 
+<b>Admin</b>
+<code>/broadcast &lt;pesan&gt;</code> — kirim pesan ke semua user bot
+(atau reply pesan mana pun pakai <code>/broadcast</code>)
+
 <b>Catatan</b>
 - Token harus scope <i>account</i> atau <i>workspace</i> (rlwy_acct_ / rlwy_wksp_). Project token nggak bisa
 - Deploy dari <code>ubuntu:26.04</code>, bukan build Dockerfile — siap ~1 menit
@@ -190,6 +194,42 @@ def cmd_logs(msg):
     tg.send(chat, f"<b>log {tg.esc(iid)}</b>\n<pre>{tg.esc(out[-3500:])}</pre>")
 
 
+BROADCAST_DELAY = 0.06  # ~15 pesan/detik, aman dari limit Telegram
+
+
+def cmd_broadcast(msg):
+    uid, chat = msg["from"]["id"], msg["chat"]["id"]
+    if not config.is_admin(uid):
+        return  # diam aja, user biasa nggak perlu tahu command ini ada
+
+    _, args = tg.parse_command(msg["text"])
+    if args:
+        text = msg["text"].partition(" ")[2].strip()
+    elif msg.get("reply_to_message", {}).get("text"):
+        text = msg["reply_to_message"]["text"]  # broadcast isi pesan yang di-reply
+    else:
+        tg.send(chat, "Format: <code>/broadcast &lt;pesan&gt;</code> "
+                      "atau reply pesan pakai <code>/broadcast</code>")
+        return
+
+    uids = store.all_user_ids()
+    targets = [u for u in uids if u != uid]
+    tg.send(chat, f"Mulai broadcast ke {len(targets)} user…")
+    ok = fail = 0
+    for i, target in enumerate(targets, 1):
+        try:
+            tg.send(target, text + credit_line())
+            ok += 1
+        except tg.TgError as exc:
+            fail += 1
+            tg.log(f"broadcast ke {target} gagal: {exc}")
+        time.sleep(BROADCAST_DELAY)
+        if i % 25 == 0:
+            tg.log(f"broadcast progress {i}/{len(targets)}")
+    tg.send(chat, f"<b>Broadcast selesai</b>\n"
+                  f"terkirim: {ok} · gagal: {fail}{credit_line()}")
+
+
 def cmd_del(msg):
     chat = msg["chat"]["id"]
     iid, inst = _owned(msg)
@@ -216,10 +256,12 @@ HANDLERS = {
     "info": cmd_info,
     "logs": cmd_logs,
     "del": cmd_del,
+    "broadcast": cmd_broadcast,
 }
 
 
 def handle(msg: dict) -> None:
+    store.touch_user(msg["from"]["id"])  # biar bisa ke-broadcast nanti
     cmd, _ = tg.parse_command(msg.get("text", ""))
     handler = HANDLERS.get(cmd)
     if not handler:
